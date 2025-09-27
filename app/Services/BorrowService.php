@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Services;
+use App\Models\Borrow;
+use App\Models\Reservation_item;
+use App\Models\User;
+use App\Models\Book;
+use Illuminate\Support\Facades\Auth;
+
+use GuzzleHttp\Psr7\Query;
+
+class BorrowService
+{
+    /**
+     * Create a new class instance.
+     */
+    public function __construct()
+    {
+        //
+    }
+    public static function getbystatus(string $status){
+        return Borrow::where('status' , '=' , $status)->latest()->get();
+    }
+    public static function create(Reservation_item $reservation_item , string $due_at){
+        $data = [
+            'emp_id' => Auth::id(),
+            'reservation_item_id' => $reservation_item->value('id'),
+            'borrow_date' =>now(),
+            'due_at' => $due_at,
+            'returned_date' =>null,
+            'status' => 'borrowed',
+        ];
+        return Borrow::create($data);
+    }
+    public static function update(Borrow $borrow , array $data){
+        return $borrow->update($data);
+    }
+
+    public static function isborrow(User $user , Book $book){
+        return Borrow::where('status','borrowed')->whereHas('reservation_item',function ($query) use ($user , $book){
+            $query->where('user_id',$user->id)
+            ->whereHas('cart_item', function ($query) use ($book) {
+                $query->where('book_id' , $book->id);
+            });
+        });
+    }
+
+}
