@@ -30,7 +30,7 @@ logo    home    about     books  categories   search    (register login , accoun
               <img  src="/storage/profile.png" alt="img">
               <div class="dropdown">
                 <a href="/Account">Account</a>
-                <a href="/history">History</a>
+                <a href="/reservation">Reservations</a>
                 <a href="/notification">Notification</a>
                 <a href="/logout">Logout</a>
               </div>
@@ -41,7 +41,7 @@ logo    home    about     books  categories   search    (register login , accoun
         </div>  
         <a href="/home">Home</a>
         <a href="/#">About</a>
-        <a href="/#">Books</a>
+        <a href="/books">Books</a>
         <a href="/#">Categories</a>
         <form class="search_card" action="/#">
           <input type="text" name="search" id="sh" placeholder="Search..." >
@@ -53,12 +53,13 @@ logo    home    about     books  categories   search    (register login , accoun
       <span id="menueBtn" class="menu-icon" onclick="toggleMenu()">☰</span>
 
     </header> 
-    @if (session('success'))
-        <div class="alert alert-success" role="alert">
-          {{ session('success') }}
-        </div>
-    @endif 
-    
+    <div id="alert-container">
+      @if (session('success'))
+          <div id="alert-container" class="alert alert-success" role="alert">
+            {{ session('success') }}
+          </div>
+      @endif 
+    </div>
     <section class="main">
       
       <div class="container">

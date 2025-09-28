@@ -160,15 +160,24 @@
                             })
                             .then(res => res.json())
                             .then(data => {
-                                if (data.status === true) {
-                                    icon.src = this.dataset.imgOn;
-                                } else {
-                                    icon.src = this.dataset.imgOff;
+                                if(data.status == undefined){
+
                                 }
+                                else if (data.status === true) {
+                                    icon.src = this.dataset.imgOn;
+                                    addalert(true , data.massage);
+                                } else if(data.status === false) {
+                                    icon.src = this.dataset.imgOff;
+
+                                }
+                                else{}
                             })
                             // .catch(err => console.error(err));
                         });
                     });
+
+
+                    
                 </script>
             @endif
         </div>

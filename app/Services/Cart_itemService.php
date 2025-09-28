@@ -24,6 +24,9 @@ class Cart_itemService
     public static function get_item_by_id($item ){
         return Cart_item::where('id' , '=' , $item);
     }
+    public static function get_items_by_id( $item ){
+        return Cart_item::with('book')->whereIn('id',$item)->get();
+    }
     public static function add_item(Cart $cart, Book $book, array $data){
         $item = [
             'cart_id' => $cart->id,

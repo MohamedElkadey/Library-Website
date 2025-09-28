@@ -31,7 +31,7 @@ class ReservaionService
         return false;
     }
     public static function getReservations(User $user){
-        return $user->reservations()->orderBy('created_at', 'desc')->get();
+        return $user->reservations()->orderBy('status')->orderBy('updated_At');
     }
     public static function getReservations_bystatus(User $user , string $status){
         if($status == 'active'){

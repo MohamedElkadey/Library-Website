@@ -3,13 +3,14 @@
 namespace App\Services;
 
 use App\Models\Book;
+use Ramsey\Uuid\Type\Integer;
 class BookService
 {
     /**
      * Create a new class instance.
      */
 
-    public static function book_has_CA_array(array $author_ids , array $category_ids , int $number ,Book $without){
+    public static function book_has_CA_array(array $author_ids , array $category_ids ,Book $without){
         // {{dd($category_ids);}}
         $books = Book::with('categories')
             ->where(function ($query) use ($category_ids, $author_ids) {
@@ -32,7 +33,7 @@ class BookService
         ->with(['categories:id,name', 'author:id,name,bio'])
         ->first();
     }
-    public static function search(array $filters = [])
+    public static function search(array $filters = [],int $number = 20)
     {
         $query = Book::query();
 
@@ -76,7 +77,7 @@ class BookService
             $query->orderBy('title', 'asc');
         }
 
-        return $query->with(['author','categories'])->paginate(20);
+        return $query->with(['author','categories'])->paginate($number);
 
     }
     public static function book_of_id($book){

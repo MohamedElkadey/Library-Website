@@ -18,6 +18,7 @@ use App\Services\AuthorService;
 use Illuminate\Http\Request;
 
 
+Route::get('/books',[BookController::class,'getbooks']);
 
 Route::post('/reservation/{cart}', [ReservationController::class,'start_reservation']);
 Route::get('/cart' , function(){
@@ -74,7 +75,6 @@ Route::post('/add-item',function(Request $request){
         }
 
     }
-    Log::info('i am here');
     $data = $request->validate([
             'due_at' => [
             'required',
@@ -85,12 +85,14 @@ Route::post('/add-item',function(Request $request){
     ]);
 
     if(Cart_itemService::add_item($cart,$book,$data)){
-        return response()->json(['status' => true]);
+        return response()->json(['status' => true,'massage' => 'book added successfully']);
     }
-        return response()->json(['status' => false]);
+        return response()->json(['status' => false,'massage' => 'book added failed']);
 
 
 })->name('toggle.cart');
+Route::get('/reservation',[ReservationController::class,'get_reservations_of_user']);
+Route::get('/reservation/items/{reservation}',[ReservationController::class,'geitems_in_reservaion']);
 # ---------------------------------------------------------------------------------
 
 

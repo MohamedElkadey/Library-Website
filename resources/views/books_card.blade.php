@@ -80,7 +80,7 @@ h3{
         @if ($pigrate)
         {{$books->appends(request()->query())->links('pagination::bootstrap-5')->withClass('pagination-sm')}}    
         @else
-        <a href="" class="btn btn-primary">More</a>
+        <a href="/books" class="btn btn-primary">More</a>
         
         @endif
     </div>

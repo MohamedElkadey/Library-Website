@@ -56,6 +56,23 @@ class ReservationController extends Controller
     public function index(){
         return Reservation::with(['user', 'book'])->latest()->paginate(20);
     }
+    public function get_reservations_of_user(){
+        $user = Auth::user();
+        if($user){
+            $reservations =  ReservaionService::getReservations($user)->paginate(20);
+        }
+        else{
+            $reservations = null;
+        }
+        return view('reservations',compact('reservations'));
+    }
+    public static function geitems_in_reservaion(Reservation $reservation){
+        if($reservation == null)
+            return back()->with(['massage'=> 'invalive reservaion' ]);
+        $items = Reservaion_itemService::getByReservation($reservation)->pluck('cart_item_id');
+        $items = Cart_itemService::get_items_by_id($items);
+        return view('reservation_books',compact('items'));
+    }
     public function store(Request $request){
         $data = $request->validate([
             'user_id' => 'required|exists:users,id',

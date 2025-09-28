@@ -90,3 +90,20 @@ function init() {
       lSection.style.display = 'none';
     }
 }
+
+function addalert(status, message) {
+    const container = document.getElementById('alert-container');
+
+    // choose class based on status
+    const className = status === true
+        ? "alert alert-success"
+        : "alert alert-danger";
+
+    // inject a new alert div inside the container
+    container.innerHTML = `
+        <div class="${className}" role="alert">
+            <p> ${message}</p>
+        </div>
+    `;
+}
+

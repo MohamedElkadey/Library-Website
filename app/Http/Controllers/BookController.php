@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
 
 class BookController extends Controller
 {
-    public function search(Request $request ){
+    public function search(Request $request ,$number =20){
         $validated =  $request->validate([
             'title'    => 'nullable|string|max:255',
             'author'   => 'nullable|string|max:255',
@@ -25,7 +25,30 @@ class BookController extends Controller
             'sort'     => 'nullable|in:asc,desc',
             'by'       => 'nullable|in:title,author,year,total,available,update',
         ]);
-        return BookService::class::search($validated);
+        return BookService::search($validated,$number);
+    }
+    public function getbooks(Request $request){
+        $data = $request->validate([
+            'by'    => 'nullable|string|in:title,year',
+            'sort'  => 'nullable|string|in:asc,desc'
+        ]);
+        if(empty( $data)){
+            $books = Book::select('id','title','cover_url','author_id')->latest()->paginate(25);
+        }
+        else{
+            $books =  self::search($request, 25); // this return paginated books LengthAwarePaginator
+            $books->getCollection()->transform(function ($book) {
+                return (object)[
+                    'id'         => $book->id,
+                    'title'      => $book->title,
+                    'cover_url'  => $book->cover_url,
+                    'author_id'  => $book->author_id,
+                ];
+            });
+            
+        }
+        return view('books_page',compact('books'));
+
     }
 
         public function index(){
@@ -42,7 +65,7 @@ class BookController extends Controller
             $categ_array = $book->categories->pluck('id')->toArray(); 
             $authors = $book->author->toarray();
             # get books like this book
-            $like_this = BookService::book_has_CA_array($authors,$categ_array,20,$book);
+            $like_this = BookService::book_has_CA_array($authors,$categ_array,$book);
             $like_this = $like_this->paginate(20);
             $user =  Auth::user();
             # check if the user want this book to notify 
@@ -77,27 +100,27 @@ class BookController extends Controller
             ]);
             
             if(!Auth::id())
-                return ['status' =>false];
+                return ['status' =>false ,'massage' => 'you must be login'];
             
             $user = Auth::user();
             $book =  BookService::book_of_id($data['book_id']);
             if(!$book || !$user)
-                return response()->json(['status' => false]);
+                return response()->json(['status' => false, 'massage'=>'invalid email or book']);
 
             $inte = user_interestService::interest_in_book($user,$book) ; 
            
             if($inte){
                 if($inte->cancel == true){
                     user_interestService::update($inte,false,false);
-                    return response()->json(['status' => true]);
+                    return response()->json(['status' => true , 'massage'=>'canceled']);
                 }
                 else{
                     user_interestService::update($inte,true,false);
-                    return response()->json(['status' => false]);
+                    return response()->json(['status' => false,'massage'=>'something wrong']);
                 }
             }
             user_interestService::add($user , $book);
-                return response()->json(['status' => true]);
+                return response()->json(['status' => true,'massage'=>'you will get massage when the book be avilable']);
             
         }
         public function store(Request $request){
@@ -131,12 +154,7 @@ class BookController extends Controller
             $book->categories()->sync($data['categories_id'] ?? []);
             return redirect(url('/control-books'))->with('success', 'Book added');
         }
-    public function show(Book $book)
-    {
-        $book->load(['author', 'categories']);
-        return view('books.show', compact('book'));
-    }
-
+   
     public function edit(Book $book){
         $book->load(['author', 'categories']);
         $authors = Author::all();
