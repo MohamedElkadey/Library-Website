@@ -13,11 +13,13 @@ use App\Services\CartService;
 use Database\Seeders\BookSeeder;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegisterController;
-use PharIo\Manifest\AuthorCollection;
 use App\Services\AuthorService;
 use Illuminate\Http\Request;
 
-
+Route::get('/search',[BookController::class,'search_bar']);
+Route::get('/author/{author}',[AuthorController::class , 'author_view']);
+Route::get('search/category/{category}',[CategoriesController::class ,'book_of_category']);
+Route::get('/categories',[CategoriesController::class,'index']);
 Route::get('/books',[BookController::class,'getbooks']);
 
 Route::post('/reservation/{cart}', [ReservationController::class,'start_reservation']);
@@ -168,10 +170,7 @@ Route::middleware('auth')->group(function(){
             Route::post('/add-author',[AuthorController::class,'store']);
         # *************************************************************************************************
         #control categorys
-            Route::get('/control-category', function (CategoriesController $CategoriesController) {
-                $categories = $CategoriesController->index();
-                return view('role.catego_control',compact('categories'));
-            });
+            
             Route::get('/control-category', function (CategoriesController $CategoriesController , Request $request) {
                 $categories = $CategoriesController->search($request);
                 return view('role.catego_control',compact('categories'));

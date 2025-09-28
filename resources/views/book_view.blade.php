@@ -69,11 +69,11 @@
            <h3>{{$book->title}}</h3>
            <p>{{$book->description}}</p>
            <p><b>published year:</b> {{$book->published_year}}</p>
-           <p><b>Author name:</b> <a href="#">{{$book->author['name']}}</a></p>
+           <p><b>Author name:</b> <a href="{{'/author/' . $book->author->id}}">{{$book->author['name']}}</a></p>
            <p><b>Author bio:</b> {{$book->author['name']}}</p>
             <p><b>Categories:</b>
             @foreach ($book->categories as $cat)
-                <a href="#">{{$cat['name']}}</a>
+                <a href="{{'/search/category/' . $cat->id}}">{{$cat['name']}}</a>
             @endforeach
             </p>
             

@@ -20,7 +20,7 @@ class AuthorService
             $query->where('name', 'like', '%' . $filters['name'] . '%');
         }
 
-        return $query->paginate(20);
+        return $query->paginate(30);
     }
 
 }

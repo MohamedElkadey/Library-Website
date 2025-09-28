@@ -49,6 +49,7 @@
 .bookcontain{
   margin: 5px;
   background-color: #eaf5ff;
+  padding: 15px;
 }
 h3{
   padding: 10px;

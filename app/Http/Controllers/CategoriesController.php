@@ -1,9 +1,12 @@
-<?php
+<?php 
 
 namespace App\Http\Controllers;
 
 use App\Models\Categories;
+use App\Models\Book;
 use Illuminate\Http\Request;
+use App\Services\CatgoriesService;
+
 use Illuminate\Support\Str;
 
 class CategoriesController extends Controller
@@ -11,8 +14,12 @@ class CategoriesController extends Controller
     public function getall(){
         return Categories::all()->sortBy('name');
     }
-    public function index(){
-        return Categories::orderBy('name')->paginate(20);
+    public function index(Request $request){
+        $request->validate([
+            'sort'  =>  'nullable|in:asc,desc'
+        ]);
+        $categories = self::search($request);
+        return view('categories',compact('categories'));
     }
     public function search(Request $request){
         $data = $request->validate([
@@ -20,25 +27,17 @@ class CategoriesController extends Controller
             'by' => 'nullable|in:name,create,update',
             'sort'   => 'nullable|in:asc,desc',
         ]);
-        $query = Categories::query();
-        if(!empty($data['name'])){
-            $query->where('name','like','%'.$data['name'].'%');
-        }
-        if(!empty($data['sort']) && !empty($data['by'])){
-            $sortField = match ($data['by']) {
-                'name'   => 'name',
-                'create' => 'created_at',
-                'update' => 'updated_at',
-                default  => 'name',
-            };
-            $query->orderBy($sortField, $data['sort']);
-        }else if(!empty($data['sort']) && empty($data['by'])){
-            $query->orderBy('name', $data['sort']);
-        }
-        else{
-            $query->orderBy('name','asc');
-        }
-        return $query->orderBy('name')->paginate(20);
+        return CatgoriesService::search($data);
+    }
+    public function book_of_category(Categories $category){
+        $books = Book::query()->select('id','author_id','title','cover_url');
+        $books->whereHas('categories',function ($q) use($category) {
+            $q->where('categories.id' ,'=' , $category->id);
+        });
+        $books =  $books->orderBy('title')->with('categories:name')->paginate(20);
+        $authors = null;
+        $categories = null;
+        return view('search',compact('books','authors' , 'categories'));
     }
     public function store(Request $request){
         $data = $request->validate([

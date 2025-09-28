@@ -6,16 +6,34 @@ use App\Models\Author;
 use App\Models\User;
 use App\Models\Categories;
 use App\Models\User_interest;
+use App\Services\AuthorService;
+use App\Services\CatgoriesService;
 use App\Services\BookService;
 use App\Models\Book;
 use App\Services\Cart_itemService;
 use App\Services\user_interestService;
+use App\Services\user_recommendService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class BookController extends Controller
 {
+    // |regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{2,40}$/
+    public function search_bar(Request $request){
+        $data = $request->validate([
+            'search' => 'required|string|max:255',
+            // 'sort'     => 'nullable|in:asc,desc',
+            // 'by'       => 'nullable|in:title,year',
+// , 'sort'=>$data['sort'],'by'=>$data['by']
+        ]) ;
+        $books = BookService::search(['title' => $data['search'] ]);
+        $authors = AuthorService::search(['name'=>$data['search']]);
+        $categories = CatgoriesService::search(['name'=>$data['search']]);
+
+        return view('search',compact('books','authors','categories'));
+
+    }
     public function search(Request $request ,$number =20){
         $validated =  $request->validate([
             'title'    => 'nullable|string|max:255',
@@ -91,7 +109,6 @@ class BookController extends Controller
                 $in_interest = false;
                 $incart = false;
             }
-        
             return view('book_view',compact('book','like_this' , 'in_interest','incart','due_date'));
         }
         public function add_interest(Request $request){

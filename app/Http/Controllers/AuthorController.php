@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Author;
+use App\Models\Book;
 use App\Services\AuthorService;
 use Auth;
 use Illuminate\Http\Request;
@@ -11,6 +12,12 @@ class AuthorController extends Controller
 {
     public function getall(){
         return Author::all()->sortBy('name');
+    }
+    public function author_view(Author $author){
+        $books = Book::select('title','cover_url')->whereHas('author', function ($q) use($author){
+            $q->where('author_id' , '=',$author->id);
+        })->paginate(20);
+        return view('author',compact('author','books'));
     }
     public function index(){
         return Author::orderBy('name')->paginate(20);

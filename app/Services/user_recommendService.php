@@ -38,7 +38,9 @@ class user_recommendService
             'weight' => $value
         ]);
     }
-
+    public static function get_reco(User $user){
+        return User_recommended::with('categories','author')->where('User_recommended.user_id' ,'=',$user->id )->get();
+    }
 
     public static function create(?Categories $catego, ?Author $author, User $user, string $type){
         if (!in_array($type, ['author', 'category'])) {

@@ -42,8 +42,8 @@ logo    home    about     books  categories   search    (register login , accoun
         <a href="/home">Home</a>
         <a href="/#">About</a>
         <a href="/books">Books</a>
-        <a href="/#">Categories</a>
-        <form class="search_card" action="/#">
+        <a href="/categories">Categories</a>
+        <form class="search_card" action="/search">
           <input type="text" name="search" id="sh" placeholder="Search..." >
           <div>
             <button type="submit" ><img src="/storage/search.png" alt="Search"></button>          
