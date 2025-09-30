@@ -11,13 +11,13 @@
     width: 100px;
     padding: 5px 2px;
     cursor: pointer;
-    align-items: center
+    align-items: center;
 
     }
     .card-img img{
     max-width: 80px;
     object-fit:scale-down;
-    padding-right: 5px 
+    padding-right: 5px ;
 }
 </style>
 @section('content')
@@ -32,8 +32,8 @@
     </tr>
   </thead>
   <tbody>
-    @php $i= 0; @endphp
-    @if ($items != null)
+    @php $i= 0 @endphp
+    @if ($items->count() != 0 )
         @foreach  ($items as $item)
         <tr>
             <th scope="row">{{++$i}}</th>
@@ -52,9 +52,8 @@
         </tr>
         @endforeach
         
-    
     </table>
-    <form action="{{url('/reservation/'.$item->cart_id)}}" method="post">
+    <form action="{{url('/reservation/'. $items[0]->cart_id)}}" method="post">
         @csrf
         <button onclick="return confirm('Are You Sure?')" type="submit" class="btn btn-info">Reservaion</button>
     </form>

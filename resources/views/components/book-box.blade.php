@@ -61,7 +61,7 @@ h3{
 }
 
 </style>
-@php /** @var \Illuminate\Support\Collection|\App\Models\Book[] $books */ @endphp
+
 <div class="bookcontain">
   <h3>{{$title}}</h3>
     <div class="card-container">

@@ -6,10 +6,12 @@ use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\ReservationController;
+use App\Jobs\recommendation;
 use App\Models\Cart_item;
 use App\Services\BookService;
 use App\Services\Cart_itemService;
 use App\Services\CartService;
+use App\Services\user_recommendService;
 use Database\Seeders\BookSeeder;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegisterController;
@@ -41,7 +43,18 @@ Route::delete('/cart/{cart_item}',[Cart_itemController::class,'delete']);
 
 Route::get('/home', function (BookController $bookController) {
     $books = $bookController->index();
-    return view('home',compact('books'));
+    if(Auth::user()){
+        $reco = user_recommendService::get_reco(Auth::user());
+        $catego = $reco->pluck('category_id')->filter()->unique()->toArray();
+        // dd($catego);
+        $authors = $reco->pluck('author_id')->filter()->unique()->toArray();
+        $recommended = BookService::book_has_CA_array($authors,$catego,null)->paginate(20);
+    }
+    else{
+        $recommended = null;
+    }
+    // dd($recommended);
+    return view('home',compact('books','recommended'));
 });
 Route::get('/view/{book}',[BookController::class,'book_view']);
 # ---------------------------------------------------------------------------------
@@ -85,6 +98,7 @@ Route::post('/add-item',function(Request $request){
             'before_or_equal:' . now()->addDays(14)->toDateString(),
         ],
     ]);
+    recommendation::dispatch($user , $book,2);
 
     if(Cart_itemService::add_item($cart,$book,$data)){
         return response()->json(['status' => true,'massage' => 'book added successfully']);

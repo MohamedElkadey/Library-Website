@@ -2,6 +2,8 @@
 
 namespace App\Services;
 use App\Models\Categories;
+use Brick\Math\BigInteger;
+use stdClass;
 class CatgoriesService
 {
     /**
@@ -31,5 +33,8 @@ class CatgoriesService
             $query->orderBy('name','asc');
         }
         return $query->orderBy('name')->paginate(30);
+    }
+    public static function get_cat_by_id( int $categories){
+        return Categories::where('id' , '=' , $categories)->first();
     }
 }

@@ -6,16 +6,18 @@ $searched = false;
 @endphp
     {{-- {{dd( $categories->count())}} --}}
     @if ( $categories->count())
-        @include('categories_card',['categories'=>$categories,'title'=>'Categories','pigrate'=>true,'text'=>'category'])
+        <x-categok-box :title="'Categories'" :categories="$categories" :pigrate="true" :text="'category'"  />
+
     @endif
     @if ( $authors->count())
-        @include('categories_card',['categories'=>$categories,'title'=>'Authors','pigrate'=>true,'text'=>'author'])
+        <x-categok-box :title="'Authors'" :categories="$authors" :pigrate="true" :text="'author'"  />
     
     @endif
     @if ($books->count())
-        @include('books_card',[$books , $title = 'Books',$pigrate = true])
+        <x-book-box :title="'Books'" :books="$books" :pigrate="true"   />
+
     @endif
-    @if ((!$books->count())||(! $authors->count())||(!$categories->count()))
+    @if ((!$books->count())&&(! $authors->count())&&(!$categories->count()))
         <div style="background-color: rgb(142 132 132 / 47%);margin:10px;padding: 8px;">
             <h4>No Reasults</h4>
         </div>

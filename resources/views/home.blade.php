@@ -27,7 +27,13 @@
 
 @section('content')
 @php /** @var \Illuminate\Support\Collection|\App\Models\Book[] $books */ @endphp
-@include('books_card',[$books , $title = 'Recently Books',$pigrate = false])
+@if($recommended->count())
+{{-- string $title , $books , bool $pigrate --}}
+{{-- [$books = $recommended , $title = 'Recommended Books',$pigrate = true] --}}
+    <x-book-box :title="'Recommended Books'" :books="$recommended" :pigrate="true"   />
+@endif
+
+<x-book-box :title="'Recently Books'" :books="$books" :pigrate="false"   />
 
 @endsection
 

@@ -10,7 +10,7 @@ class BookService
      * Create a new class instance.
      */
 
-    public static function book_has_CA_array(array $author_ids , array $category_ids ,Book $without){
+    public static function book_has_CA_array(array $author_ids , array $category_ids ,Book|null $without){
         // {{dd($category_ids);}}
         $books = Book::with('categories')
             ->where(function ($query) use ($category_ids, $author_ids) {
@@ -28,7 +28,7 @@ class BookService
         return $books;
     }
     public static function bookView(Book $book){
-        return Book::where('id', $book->id)
+        return Book::where('id', operator: $book->id)
         ->select('id','title','published_year','cover_url','description','author_id','available_copies')
         ->with(['categories:id,name', 'author:id,name,bio'])
         ->first();

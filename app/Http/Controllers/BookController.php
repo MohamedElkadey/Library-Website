@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\recommendation;
 use App\Models\Author;
 use App\Models\User;
 use App\Models\Categories;
@@ -103,7 +104,7 @@ class BookController extends Controller
                         $incart = true;
                     }
                 }
-
+                recommendation::dispatch($user,$book,null);
             }
             else{
                 $in_interest = false;

@@ -82,7 +82,10 @@ class User extends Authenticatable
         return $this->hasMany(Cart::class);
     }
     public function user_recommeded(){
-        return $this->hasMany(User_recommended::class);
+        return $this->hasMany(User_recommend::class);
+    }
+    public function block(){
+        return $this->hasMany(Block::class);
     }
     public function user_interest(){
         return $this->hasMany(User_interest::class);

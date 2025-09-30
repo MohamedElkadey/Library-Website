@@ -22,5 +22,7 @@ class AuthorService
 
         return $query->paginate(30);
     }
-
+    public static function get_author_by_id($author){
+        return Author::where('id' , '=', $author)->first();
+    }
 }

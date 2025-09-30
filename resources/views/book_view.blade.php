@@ -183,5 +183,5 @@
         </div>
         
     </div>
-    @include('books_card',[$books =  $like_this,$title ='Related',$pigrate =true])
+    <x-book-box :title="'Related'" :books="$like_this" :pigrate="true"   />
 @endsection

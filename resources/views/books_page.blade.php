@@ -35,7 +35,8 @@
         <button type="submit" class="btn btn-success">Filter</button>
         <a class="btn btn-secondary" href="/books">Clear</a>
 </form>
-@php /** @var \Illuminate\Support\Collection|\App\Models\Book[] $books */ @endphp
-@include('books_card',[$books , $title = 'Books',$pigrate = true])
+
+<x-book-box :title="'Books'" :books="$books" :pigrate="true"   />
+
 
 @endsection

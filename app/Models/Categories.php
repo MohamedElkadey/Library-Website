@@ -20,7 +20,7 @@ class Categories extends Model
     public function books(){
         return $this->belongsToMany(Book::class, 'book_category','category_id','book_id');
     }
-    public function user_recommended(){
-        return $this->hasMany(User_recommended::class);
+    public function user_recommend(){
+        return $this->hasMany(User_recommend::class);
     }
 }

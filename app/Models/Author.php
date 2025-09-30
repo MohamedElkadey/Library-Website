@@ -18,7 +18,7 @@ class Author extends Model
     public function book(){
         return $this->hasMany(Book::class);
     }
-    public function user_recommended(){
-        return $this->hasMany(User_recommended::class);
+    public function user_recommend(){
+        return $this->hasMany(User_recommend::class);
     }
 }
