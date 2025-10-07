@@ -21,11 +21,11 @@ class RegisterController extends Controller
             'fname'   => $data['fname'] ,
             'lname'   =>  $data['lname'],
             'email'    => $data['email'],
-            'national_id' =>Hash::make($data['national_id']),
+            'national_id' =>hash('sha256',$data['national_id']),
             'role' => 'member',
             'phone'    => $data['phone'],
             'gender'   => $data['gender'],
-            'password' => Hash::make($data['password']),
+            'password' => hash('sha256',$data['password']),
             
         ]);
         try{

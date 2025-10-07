@@ -145,7 +145,7 @@ class BookController extends Controller
             $data = $request->validate([
                 'author_id'        => 'required|exists:authors,id',
                 'title'            => 'required|string|max:255',
-                // 'isbn'             => 'nullable|string|max:20|unique:books,isbn',
+                'isbn'             => 'nullable|string|max:20|unique:books,isbn',
                 'description'      => 'nullable|string',
                 'published_year'   => 'nullable|integer|min:1000|max:' . date('Y'),
                 'total_copies'     => 'required|integer|min:1',

@@ -38,6 +38,10 @@ class user_interestService
         // check()
         return User_interest::create($data);
     }
+    public static function still_active(Book $book){
+        return User_interest::where('notified' ,'=' ,false)->where('cancel', '=',false)
+        ->where('book_id' , '=', $book->id)->get();
+    }
     public static function update(User_interest $user_interest, bool $cancel , bool $notified){
         return $user_interest->update([
             'notified'  => $notified,

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\unblock;
 use App\Models\Block;
+use App\Models\Book;
 use App\Models\User;
 
 class BlockService

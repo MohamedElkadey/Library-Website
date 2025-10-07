@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('reservation_id')->constrained()->onDelete('cascade');
             $table->unsignedBigInteger('cart_item_id')->nullable();
             $table->foreign('cart_item_id')->references('id')->on('cart_items')->onDelete('set null');
+            $table->boolean('borrowed')->nullable()->default(false);
             $table->timestamps();
         });
     }

@@ -33,6 +33,15 @@ class BookService
         ->with(['categories:id,name', 'author:id,name,bio'])
         ->first();
     }
+    public static function increase_decrease_book(Book $book , bool $increase){
+        if($increase){
+            $book->increment('available_copies');
+        }
+        else{
+            $book->decrement('available_copies');
+        }
+        $book->save();
+    }
     public static function search(array $filters = [],int $number = 20)
     {
         $query = Book::query();

@@ -8,7 +8,7 @@ class Notification extends Model
 {
     protected $fillable = [
         'user_id',
-        'massage',
+        'message',
         'type',
         'is_read',
         'created_at',

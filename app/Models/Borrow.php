@@ -9,9 +9,9 @@ class Borrow extends Model
 {
     /** @use HasFactory<\Database\Factories\BorrowFactory> */
     use HasFactory;
-
+    protected $table = 'borrowings';
     protected $fillable = [
-        'user_id',
+        'emp_id',
         'reservation_item_id',
         'borrow_date',
         'return_date',

@@ -18,6 +18,17 @@ class BorrowService
     {
         //
     }
+    public static function getnot_resieved(User $user){
+        return Borrow::where(function ($q) {
+                  $q->where('status', '=','borrowed')
+                  ->orWhere('status', '=','late');
+            })
+            ->whereHas('reservation_item',function($query) use($user){
+                $query->where('user_id' , '=', $user->id);
+            })
+            ->orderBy('updated_at')->get();
+    }
+
     public static function getbystatus(string $status){
         return Borrow::where('status' , '=' , $status)->latest()->get();
     }

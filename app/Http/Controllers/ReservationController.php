@@ -27,7 +27,7 @@ class ReservationController extends Controller
 
         $items = Cart_itemService::getbyCart($cart);
         if($items->isEmpty())
-            return back()->withErrors(['reservation' =>'Cart is Empty']);
+            return back()->withErrors(['error' =>'Cart is Empty']);
 
         $reservation = ReservaionService::create_reservation(Auth::user());
 

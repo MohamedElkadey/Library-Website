@@ -9,6 +9,10 @@ class Reservation extends Model
 {
     /** @use HasFactory<\Database\Factories\ReservationFactory> */
     use HasFactory;
+    protected $casts = [
+        'expire_at' => 'datetime',
+    ];
+
     protected $fillable = [
         'user_id',
         'reservation_code',

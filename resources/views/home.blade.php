@@ -26,8 +26,10 @@
 </div>
 
 @section('content')
+{{-- {{dd(now()  , ' ' , time() , ' ' , now()->isF)}} --}}
 @php /** @var \Illuminate\Support\Collection|\App\Models\Book[] $books */ @endphp
-@if($recommended->count())
+
+@if($recommended != null && $recommended->count())
 {{-- string $title , $books , bool $pigrate --}}
 {{-- [$books = $recommended , $title = 'Recommended Books',$pigrate = true] --}}
     <x-book-box :title="'Recommended Books'" :books="$recommended" :pigrate="true"   />

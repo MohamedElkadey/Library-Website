@@ -17,7 +17,7 @@ return new class extends Migration
             $table->boolean('blocked');
             $table->timestamp('start_at');
             $table->timestamp('end_at')->nullable();
-            $table->text('reson');
+            $table->text('reason');
             $table->timestamps();
         });
     }

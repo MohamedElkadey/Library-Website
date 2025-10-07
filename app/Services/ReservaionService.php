@@ -1,10 +1,12 @@
 <?php
 
 namespace App\Services;
+use App\Jobs\reservation_expire;
 use Illuminate\Support\Str;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Book;
+use Log;
 class ReservaionService
 {
     /**
@@ -24,8 +26,11 @@ class ReservaionService
             });
     }
     public static function isexpire(Reservation $reservation){
-        if($reservation->staus == 'active' && now() >= $reservation->expired_at){
-            self::updatestatus($reservation , 'canceled');
+        Log::info($reservation->expire_at);
+        Log::info( $reservation->expire_at->isFuture());
+        if($reservation->status == 'active' && !($reservation->expire_at->isFuture())){
+            Log::info('should expire');
+            self::updatestatus($reservation , 'cancelled');
             return true;
         }
         return false;
@@ -54,17 +59,22 @@ class ReservaionService
     }
 
     public static function create_reservation(User $user){
-        return Reservation::create([
+        $re = Reservation::create([
             'user_id' => $user->id,
             'reservation_code' => self::generateUniqueCode(),
             'status' => 'active',
-            'expired_at'=> now()->addHours(3)
+            'expired_at'=> now()->addHours(2)
         ]);
+        reservation_expire::dispatch($re)->delay(now()->addHours(2));
+        return $re;
     } 
     public static function getbycode(string $code){
         $r = Reservation::where('status','=','active')->where('reservation_code','=',$code)->first();
-        if(self::isexpire($r))
+        if($r == null)
+            return null;
+        if(!self::isexpire($r))
             return $r;
+        return null;
     }
     public static function updatestatus(Reservation $reservation , string $value): bool{
         return $reservation->update(['status'=> $value]);

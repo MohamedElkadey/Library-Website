@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->string('reservation_code')->unique();
             $table->enum('status', ['pending', 'active', 'cancelled', 'completed'])->default('active');
-
+            $table->timestamp('expire_at');
             $table->timestamps();
 
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');

@@ -11,14 +11,13 @@
     width: 100px;
     padding: 5px 2px;
     cursor: pointer;
-    align-items: center;
-
+    align-items: center
     }
     .card-img img{
     max-width: 80px;
     object-fit:scale-down;
-    padding-right: 5px ;
-}
+    padding-right: 5px 
+    }
 </style>
 @section('content')
     <h2>Cart</h2>
@@ -33,7 +32,7 @@
   </thead>
   <tbody>
     @php $i= 0 @endphp
-    @if ($items->count() != 0 )
+    
         @foreach  ($items as $item)
         <tr>
             <th scope="row">{{++$i}}</th>
@@ -60,8 +59,8 @@
         @error('reservation')
             <p class="error">{{ $message }}</p>
         @enderror
-        @else
+        
     </table>
-    @endif
+    
     
 @endsection

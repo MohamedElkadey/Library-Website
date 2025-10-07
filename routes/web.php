@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\BorrowController;
 use App\Http\Controllers\Cart_itemController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\LoginController;
@@ -8,15 +9,33 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\ReservationController;
 use App\Jobs\recommendation;
 use App\Models\Cart_item;
+use App\Models\Reservation_item;
 use App\Services\BookService;
 use App\Services\Cart_itemService;
 use App\Services\CartService;
+use App\Services\Reservaion_itemService;
+use App\Services\ReservaionService;
 use App\Services\user_recommendService;
 use Database\Seeders\BookSeeder;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegisterController;
 use App\Services\AuthorService;
 use Illuminate\Http\Request;
+
+Route::get('/borrow', function(){
+    return view('librarian.start_borrow');
+});
+Route::delete('/borrow/{item}',function(Reservation_item $item){
+    $items =  Reservaion_itemService::getByReservation($item->reservation);
+    if($items != null && $items->count() <= 1){
+        ReservaionService::updatestatus($item->reservation , 'cancelled');
+        return back()->with(['success' => 'item delted']);
+    }
+    Reservaion_itemService::delete($item); 
+
+    return back()->with(['success' => 'item delted']);
+});
+Route::post('/borrow', [BorrowController::class, 'start_borrow_by_code']);
 
 Route::get('/search',[BookController::class,'search_bar']);
 Route::get('/author/{author}',[AuthorController::class , 'author_view']);

@@ -54,7 +54,6 @@ class Cart_itemService
     }
 
     public static function canadd(User $user,Book $book ){
-        Log::info("dsbdfkbsdfkds");
         $item =self::incart($user,$book ) ;
         if($item)
             return ['status'=> false ,'massage' => 'in your cart' , 'cart' => $item] ;

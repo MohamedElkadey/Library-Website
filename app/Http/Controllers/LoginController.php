@@ -17,7 +17,7 @@ class LoginController extends Controller
     public function getin(LoginRequest $request){
         $input = [
             'email' => $request->input('user.email'),
-            'password' => $request->input('user.password'),
+            'password' => hash('sha256', $request->input('user.password')),
         ];
         if(Auth::attempt($input)){
             
