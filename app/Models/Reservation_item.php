@@ -10,6 +10,7 @@ class Reservation_item extends Model
         'user_id',
         'cart_item_id',
         'reservation_id',
+        'borrowed',
     ];
 
     public function user(){

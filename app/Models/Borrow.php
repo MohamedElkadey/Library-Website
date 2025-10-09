@@ -14,7 +14,7 @@ class Borrow extends Model
         'emp_id',
         'reservation_item_id',
         'borrow_date',
-        'return_date',
+        'returned_date',
         'status',
         'due_at',
         'status',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\borrow_expire;
 use App\Models\Borrow;
 use App\Models\Fine;
+use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Book;
 use App\Services\BookService;
@@ -67,7 +68,6 @@ class BorrowController extends Controller
         ]);
         
         $reservation =  ReservaionService::getbycode($data['code']);
-        // dd($reservation);
         if($reservation == null || $reservation->count() == 0){
             return back()->withErrors(['code'=>'invalid code or expire']);
         }else if($reservation->user->national_id != hash('sha256',$data['national_id']) ){
@@ -75,24 +75,28 @@ class BorrowController extends Controller
         }
         
         $items = Reservaion_itemService::getByReservation($reservation);
-        
+
+        $items = $items->filter(function ($item){
+            return $item->borrowed == false;
+        });
+
         return view('librarian.borrow_items',compact('items'));
-        
-        
-        // return view('')
     }
-    public function borrow_item($items){
+    public function borrow(Reservation $reservation){
+        $items = Reservaion_itemService::getByReservation($reservation);
         try{
-        foreach($items as $item){
-                $br = BorrowService::create($item ,$item->cart_item->due_at );
-                borrow_expire::dispatch($br)->delay($item->cart_item->due_at);
+            foreach($items as $item){
+                $br = BorrowService::create($item, $item->cart_item->due_at);
+                $end = Carbon::parse($br->due_at)->endOfDay();
+                borrow_expire::dispatch($br)->delay($end);
                 Reservaion_itemService::borrow_item($item);
             }
-        }catch(Exception $e){
-            Log::error($e->getMessage());
-            return back()->withErrors(['error' => 'something wrong']);
+        ReservaionService::updatestatus($items->first()->reservation, 'completed');
+        return back()->with(['success'=>'items borrowed']);
+        }catch (Exception $e) {
+        Log::error('Borrowing Error: ' . $e->getMessage());
+        return back()->with(['error' => 'Something went wrong']);
         }
-        ReservaionService::updatestatus($items->first->reservation,'completed');
     }
     public function get_borrowed_books(Request $request){
         $data = $request->validate([
@@ -123,26 +127,58 @@ class BorrowController extends Controller
         if($user == null || $user->count() == 0){
             return back()->withErrors(['error' => 'unvalid national id']);
         }
-        $brs =  BorrowService::getbystatus($user);
+        $borrows =  BorrowService::getnot_resieved($user);
+        return view('librarian.borrow_return',compact('borrows'));
     }
-    public function return_book(Borrow $borrow , Request $request){
+    public function return_book($id, Request $request){
         $data = $request->validate([
-            'status'    =>'string|in:return,lost,damaged'
+            'status' => 'required|string|in:return,lost,damaged'
         ]);
-        
-        if($data['status'] == 'lost'){
-            BorrowService::update($borrow , $data);
-            FineService::create_fine($borrow ,'You lost the book: {$borrow->reservation_item->cart_item->book->title}',1.2);
 
+        Log::info('status: ' . $data['status']);
+
+        $borrow = BorrowService::get_by_id($id);
+        if ($borrow === null) {
+            return response()->json(['message' => 'Borrow not found'], 404);
         }
-        else if($data['status'] == 'damaged'){
-            BorrowService::update($borrow , $data);
-            FineService::create_fine($borrow ,'You lost the book: {$borrow->reservation_item->cart_item->book->title}',1);
+
+        Log::info('borrow: ' . $borrow->id);
+
+        try {
+            // Normalize status
+            if ($data['status'] === 'return') {
+                $data['status'] = $borrow->status === 'late' ? 'late' : 'returned';
+            }
+
+            // Handle fines
+            if ($data['status'] === 'lost') {
+                FineService::create_fine(
+                    $borrow,
+                    "You lost the book: {$borrow->reservation_item->cart_item->book->title}",
+                    1.2
+                );
+            } elseif ($data['status'] === 'damaged') {
+                FineService::create_fine(
+                    $borrow,
+                    "You damaged the book: {$borrow->reservation_item->cart_item->book->title}",
+                    1
+                );
+            } elseif ($data['status'] === 'returned') {
+                // Only increase stock if the book is actually returned
+                BookService::increase_decrease_book($borrow->reservation_item->cart_item->book, true);
+            }
+
+            // Set returned date
+            $data['returned_date'] = now();
+
+            // Save changes once
+            BorrowService::update($borrow, $data);
+
+            return response()->json(['message' => 'Book returned successfully']);
+        } catch (Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json(['message' => 'Something went wrong'], 500);
         }
-        else{
-            BookService::increase_decrease_book($borrow->reservation_item->cart_item->book , true);
-        }
-        return back()->with(['success' => 'returned']);
     }
 }
 

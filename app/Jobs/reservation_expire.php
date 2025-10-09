@@ -65,11 +65,8 @@ class reservation_expire implements ShouldQueue
         Log::info("Returning books for reservation ID: {$this->reservation->id}");
         $items = Reservaion_itemService::getByReservation($this->reservation);
         foreach ($items as $item) {
-            $inters =  user_interestService::still_active($item->cart_item->book);
             BookService::increase_decrease_book($item->cart_item->book, true);
-            foreach($inters as $inter){
-                notifyUser::dispatch($inter->user,"Book {$item->cart_item->book->title} now Available" ,'book_available' , $inter);
-            }
+            user_interestService::notify_user_inter($item->cart_item->book);
         }
     }
 

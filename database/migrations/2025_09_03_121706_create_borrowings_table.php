@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('reservation_item_id')->nullable();
 
             $table->date('borrow_date');
-            $table->date('returned_date')->nullable();
+            $table->timestamp('returned_date')->nullable();
             $table->date('due_at')->nullable();
 
             $table->enum('status', ['borrowed','returned','late','lost','damaged'])

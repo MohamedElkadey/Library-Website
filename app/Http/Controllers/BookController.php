@@ -197,6 +197,9 @@ class BookController extends Controller
 
         $book->update($data);
         $book->categories()->sync($data['category_ids'] ?? []);
+        if($data['available_copies'] >  0){
+            user_interestService::notify_user_inter($book);
+        }
 
         return redirect(url('/control-books'))->with('success', 'Book updated');
 

@@ -57,12 +57,10 @@ class Cart_itemService
         $item =self::incart($user,$book ) ;
         if($item)
             return ['status'=> false ,'massage' => 'in your cart' , 'cart' => $item] ;
-        
-        
-        // if(BorrowService::isborrow($user,$book) != null)
-        //     return false  ;
-        // if(ReservaionService::isreserve($user,$book) != null)
-        //     return false  ;
+        if(BorrowService::isborrow($user,$book) )
+            return ['status'=> false ,'massage' => 'you borrow this book and doesnt return it'] ;
+        if(ReservaionService::isreserve($user,$book) != null)
+            return ['status'=> false ,'massage' => 'you have a reservation with this book'] ;
         return ['status' => true] ; 
     }
 

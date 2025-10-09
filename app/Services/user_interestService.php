@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Services;
-
+use App\Jobs\notifyUser;
 use App\Models\User_interest;
 use App\Models\Book;
 use App\Models\User;
@@ -54,6 +54,13 @@ class user_interestService
     public static function book_interest(User $user){
         // check()
         return User_interest::where('user_id' , '=',$user->id);
+    }
+    public static function notify_user_inter(Book $book){
+        $inters =  self::still_active($book);
+        foreach($inters as $inter){
+            notifyUser::dispatch($inter->user,"Book {$book->title} now Available" ,'book_available' , $inter);
+        }
+
     }
     
 }

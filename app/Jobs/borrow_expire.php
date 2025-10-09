@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\Borrow;
 use App\Models\Reservation_item;
 use App\Services\FineService;
+use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -30,7 +31,8 @@ class borrow_expire implements ShouldQueue
     {
         if($this->borrow->status != 'borrowed')
             return;
-        if($this->borrow->due_at->isFuture()){
+        $end = Carbon::parse($this->borrow->due_at)->endOfDay();
+        if($end->isFuture()){
             borrow_expire::dispatch($this->borrow)->delay($this->borrow->due_at);
             return;
         }

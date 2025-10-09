@@ -25,6 +25,7 @@ class Reservaion_itemService
         return Reservation_item::create([
             'user_id' => $user->id,
             'cart_item_id' => $cart_item->id,
+            'borrowed' =>false,
             'reservation_id' => $reservation->id
         ]);
     }
@@ -37,7 +38,10 @@ class Reservaion_itemService
         }
     }
     public static function borrow_item(Reservation_item $item){
-        $item->update(['borrowed' => true]);
+        $item->update([
+            'borrowed' => true
+        ]);
+        $item->save();
     }
     public static function delete(Reservation_item $item){
         return $item->delete();

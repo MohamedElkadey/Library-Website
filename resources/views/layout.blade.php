@@ -29,9 +29,9 @@ logo    home    about     books  categories   search    (register login , accoun
             <div class="raw">&#8595;</div>
               <img  src="/storage/profile.png" alt="img">
               <div class="dropdown">
-                <a href="/Account">Account</a>
+                <a href="/cart">Cart</a>
                 <a href="/reservation">Reservations</a>
-                <a href="/notification">Notification</a>
+                <a href="/notifications">Notification</a>
                 <a href="/logout">Logout</a>
               </div>
           @else
@@ -55,7 +55,7 @@ logo    home    about     books  categories   search    (register login , accoun
     </header> 
     <div id="alert-container">
       @if (session('success'))
-          <div id="alert-container" class="alert alert-success" role="alert">
+          <div id="alert-container" class="alert alert-success" style="padding-top: 70px;" role="alert">
             {{ session('success') }}
           </div>
       @endif 

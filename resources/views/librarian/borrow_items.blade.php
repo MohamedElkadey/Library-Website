@@ -53,6 +53,16 @@
                 @endforeach
             @endif
     </table>
+    @php
+        $re = null;
+        if ($items && $items->first())
+            $re = $items->first()->reservation->id
+    @endphp
+    <form action="{{ $re === null ? '#' : url('/borrow/' . $re) }}" method="post">
+        @csrf
+        @method('PUT')
+        <button onclick="return confirm('Are You Sure?')" type="submit" class="btn btn-primary">Borrow</button>
+    </form>
     <a href="/reservation" type="button" class="btn btn-outline-info">Back</a>
 
 

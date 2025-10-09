@@ -52,10 +52,13 @@
         @endforeach
         
     </table>
+    @if ($items && $items->count() > 0)
     <form action="{{url('/reservation/'. $items[0]->cart_id)}}" method="post">
         @csrf
         <button onclick="return confirm('Are You Sure?')" type="submit" class="btn btn-info">Reservaion</button>
     </form>
+    @endif
+    
         @error('reservation')
             <p class="error">{{ $message }}</p>
         @enderror

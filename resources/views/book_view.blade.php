@@ -168,7 +168,7 @@
                                     addalert(true , data.massage);
                                 } else if(data.status === false) {
                                     icon.src = this.dataset.imgOff;
-
+                                    addalert(false , data.massage)
                                 }
                                 else{}
                             })

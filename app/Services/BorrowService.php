@@ -18,6 +18,9 @@ class BorrowService
     {
         //
     }
+    public static function get_by_id($id){
+        return Borrow::where('id' , '=' , $id)->first();
+    }
     public static function getnot_resieved(User $user){
         return Borrow::where(function ($q) {
                   $q->where('status', '=','borrowed')
@@ -47,13 +50,20 @@ class BorrowService
         return $borrow->update($data);
     }
 
-    public static function isborrow(User $user , Book $book){
-        return Borrow::where('status','borrowed')->whereHas('reservation_item',function ($query) use ($user , $book){
-            $query->where('user_id',$user->id)
-            ->whereHas('cart_item', function ($query) use ($book) {
-                $query->where('book_id' , $book->id);
-            });
-        });
+    public static function isBorrow(User $user, Book $book){
+        return Borrow::where(function ($q) {
+                $q->where('status', 'borrowed')
+                    ->orWhere('status', 'late');
+                })
+            ->whereNull('returned_date')
+            ->whereHas('reservation_item', function ($query) use ($user, $book) {
+                $query->where('user_id', $user->id)
+                      ->whereHas('cart_item', function ($query) use ($book) {
+                          $query->where('book_id', $book->id);
+                      });
+            })
+            ->exists(); // returns true or false
     }
+
 
 }

@@ -17,13 +17,14 @@ class ReservaionService
         //
     }
     public static function isreserve(User $user , Book $book){
-        return Reservation::where('status' , 'active')
-            ->whereHas('reservation_item',function ($query) use ($user, $book) {
-                $query->where('user_id' , $user->id)
-                ->whereHas('cart_item' , function ($query) use ($book) {
-                    $query->where('book_id' , $book->id);
+        return Reservation::where('status', 'active')
+        ->whereHas('reservation_item', function ($query) use ($user, $book) {
+            $query->where('user_id', $user->id)
+                ->whereHas('cart_item', function ($query) use ($book) {
+                    $query->where('book_id', $book->id);
                 });
-            });
+        })
+        ->exists();
     }
     public static function isexpire(Reservation $reservation){
         Log::info($reservation->expire_at);
